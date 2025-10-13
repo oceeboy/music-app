@@ -2,7 +2,7 @@
 import { FontAwesome, Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Stack, useRouter } from 'expo-router';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import {
   Animated,
@@ -10,7 +10,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
-  SafeAreaView,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -19,6 +18,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   loginSchema,
   registerSchema,
@@ -34,9 +34,9 @@ type AuthBaseScreenProps = {
 };
 
 export function AuthBaseScreen({ isSignUp }: AuthBaseScreenProps) {
-  const fadeAnim = useRef(new Animated.Value(0)).current;
-  const slideAnim = useRef(new Animated.Value(30)).current;
-  const scaleAnim = useRef(new Animated.Value(0.95)).current;
+  const fadeAnim = new Animated.Value(0);
+  const slideAnim = new Animated.Value(30);
+  const scaleAnim = new Animated.Value(0.95);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
@@ -51,31 +51,32 @@ export function AuthBaseScreen({ isSignUp }: AuthBaseScreenProps) {
   } = useForm<LoginSchema | RegisterSchema>({
     resolver: zodResolver(isSignUp ? registerSchema : loginSchema),
   });
+
   function onSubmit(data: LoginSchema | RegisterSchema) {
     // console.log(data);
-
     router.replace('/(tabs)/home');
   }
 
   useEffect(() => {
-    Animated.parallel([
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 800,
-        useNativeDriver: true,
-      }),
-      Animated.timing(slideAnim, {
-        toValue: 0,
-        duration: 700,
-        useNativeDriver: true,
-      }),
-      Animated.timing(scaleAnim, {
-        toValue: 1,
-        duration: 700,
-        useNativeDriver: true,
-      }),
-    ]).start();
-  }, []);
+    // Entrance animations using React Native Animated
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: 800,
+      useNativeDriver: true,
+    }).start();
+
+    Animated.timing(slideAnim, {
+      toValue: 0,
+      duration: 700,
+      useNativeDriver: true,
+    }).start();
+
+    Animated.timing(scaleAnim, {
+      toValue: 1,
+      duration: 700,
+      useNativeDriver: true,
+    }).start();
+  }, [fadeAnim, slideAnim, scaleAnim]);
 
   const handleSocialAuth = (provider: string) => {
     console.log(`Authenticate with ${provider}`);
@@ -95,6 +96,17 @@ export function AuthBaseScreen({ isSignUp }: AuthBaseScreenProps) {
   };
   const goTOTerms = () => {
     router.push('/(auth)/terms');
+  };
+
+  // Animated styles using React Native Animated
+  const headerAnimatedStyle = {
+    opacity: fadeAnim,
+    transform: [{ translateY: slideAnim }],
+  };
+
+  const mainContentAnimatedStyle = {
+    opacity: fadeAnim,
+    transform: [{ scale: scaleAnim }],
   };
 
   return (
@@ -117,15 +129,7 @@ export function AuthBaseScreen({ isSignUp }: AuthBaseScreenProps) {
             <View style={styles.backgroundGradient} />
 
             {/* Header */}
-            <Animated.View
-              style={[
-                styles.header,
-                {
-                  opacity: fadeAnim,
-                  transform: [{ translateY: slideAnim }],
-                },
-              ]}
-            >
+            <Animated.View style={[styles.header, headerAnimatedStyle]}>
               <Pressable
                 style={styles.backButton}
                 accessibilityLabel="Go back"
@@ -144,15 +148,7 @@ export function AuthBaseScreen({ isSignUp }: AuthBaseScreenProps) {
             </Animated.View>
 
             {/* Main Content */}
-            <Animated.View
-              style={[
-                styles.mainContent,
-                {
-                  opacity: fadeAnim,
-                  transform: [{ scale: scaleAnim }],
-                },
-              ]}
-            >
+            <Animated.View style={[styles.mainContent, mainContentAnimatedStyle]}>
               {/* Welcome Section */}
               <View style={styles.welcomeSection}>
                 <Text style={styles.welcomeTitle}>

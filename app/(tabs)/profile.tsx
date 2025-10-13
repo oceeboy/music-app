@@ -1,9 +1,10 @@
-import { Text, View } from 'react-native';
+import { ProfileContainer } from '@/modules/profile';
+import { View } from 'react-native';
 
 export default function ProfileScreen() {
   return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-      <Text>Profile Screen</Text>
+    <View style={{ flex: 1 }}>
+      <ProfileContainer />
     </View>
   );
 }
